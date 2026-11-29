@@ -16,7 +16,7 @@
   "N2": 0.09040702172520199
  },
  "sweep_target_status": "target not reachable: maximum-greenhouse CO2 used",
- "stop_reason": "past the temperature maximum (T falls as CO2 rises); maximum-greenhouse CO2 found",
+ "stop_reason": "temperature maximum bracketed: 225.5 K at 10 bar, 250.5 K at 5.01 bar, 239.7 K at 2.51 bar; the warmest surface found is 250.5 K at 5.01 bar, far below 288 K, so 288 K is not reachable at this instellation in the coupled mode (within the 1e-5 to 10 bar CO2 range). The saved state is the 5.01 bar one. An earlier version of this record said 'maximum-greenhouse CO2 found' after only the 10 and 5 bar points; the 2.51 bar point now brackets it.",
  "reached_288K": false,
  "final": {
   "pCO2_bar": 5.011872336272722,
@@ -107,5 +107,15 @@
   ],
   "max_step_dex": 0.3,
   "start": "coupled093_baseline model_state.pkl"
- }
+ },
+ "extra_evaluations": [
+  {
+   "pCO2_bar": 2.512,
+   "T_surf_K": 239.71,
+   "CO": 0.0106,
+   "fixed_point_converged": true,
+   "coupling_iterations": 5,
+   "note": "from the resumed search's log; composition and state were not saved (the run was stopped before it wrote its outputs)"
+  }
+ ]
 }

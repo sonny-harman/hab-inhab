@@ -16,7 +16,7 @@
   "N2": 0.35518917748473183
  },
  "sweep_target_status": "target not reachable: maximum-greenhouse CO2 used",
- "stop_reason": "past the temperature maximum (T falls as CO2 rises); maximum-greenhouse CO2 found",
+ "stop_reason": "CO2 is saturation-limited at this instellation: boundary values of 10 bar and 5.01 bar give the same atmosphere (surface CO2 partial pressure about 0.58 bar, T = 187.8 K, total pressure about 1.69 bar), so raising the CO2 boundary cannot warm the surface; 288 K is not reachable. An earlier version of this record said 'maximum-greenhouse CO2 found', which was wrong: there is no CO2 maximum, the boundary value simply has no effect once CO2 is condensing.",
  "reached_288K": false,
  "final": {
   "pCO2_bar": 5.011872336272722,
