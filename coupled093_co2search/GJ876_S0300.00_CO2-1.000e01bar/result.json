@@ -1,0 +1,115 @@
+{
+ "run_id": "GJ876_S0300.00_CO2-1.000e01bar",
+ "star": "GJ876",
+ "S_Wm2": 300.0,
+ "haze": false,
+ "photochem_version": "0.9.3",
+ "sweep_pCO2_bar": 10.0,
+ "sweep_T_surf_K": 174.72475351929094,
+ "sweep_vmr": {
+  "CO2": 0.6253471875846451,
+  "CO": 0.016552427043960954,
+  "O2": 2.660474410376356e-13,
+  "H2O": 3.615791542053803e-07,
+  "CH4": 0.0008447065964826138,
+  "H2": 0.002066050016769643,
+  "N2": 0.35518917748473183
+ },
+ "sweep_target_status": "target not reachable: maximum-greenhouse CO2 used",
+ "stop_reason": "CO2 is saturation-limited at this instellation: boundary values of 10 bar and 5.01 bar give the same atmosphere (surface CO2 partial pressure about 0.58 bar, T = 187.8 K, total pressure about 1.69 bar), so raising the CO2 boundary cannot warm the surface; 288 K is not reachable. An earlier version of this record said 'maximum-greenhouse CO2 found', which was wrong: there is no CO2 maximum, the boundary value simply has no effect once CO2 is condensing.",
+ "reached_288K": false,
+ "final": {
+  "pCO2_bar": 5.011872336272722,
+  "T_surf_K": 187.84465126460444,
+  "fixed_point_converged": true,
+  "coupling_iterations": 1,
+  "P_total_bar": 1.6916031361375024,
+  "vmr": {
+   "CO2": 0.3425162356816533,
+   "CO": 0.023151942241035756,
+   "O2": 6.09593881505677e-14,
+   "H2O": 6.157995896718769e-08,
+   "CH4": 0.0007059050129351774,
+   "H2": 0.0026351994369553456,
+   "N2": 0.6309903660525118
+  },
+  "minor_gases_gt_1e7": {
+   "N2O": 2.6899839580647604e-07
+  },
+  "wall_s": 10.512284517288208
+ },
+ "history": [
+  {
+   "pCO2_bar": 10.0,
+   "T_surf_K": 187.8166715827546,
+   "fixed_point_converged": true,
+   "coupling_iterations": 5,
+   "P_total_bar": 1.693593103258533,
+   "vmr": {
+    "CO2": 0.34327043727358814,
+    "CO": 0.02313258560154677,
+    "O2": 6.041116311513883e-14,
+    "H2O": 6.191971901096474e-08,
+    "CH4": 0.000707574895640171,
+    "H2": 0.0026337936477012665,
+    "N2": 0.6302552559842347
+   },
+   "minor_gases_gt_1e7": {
+    "N2O": 2.697676886548743e-07
+   },
+   "from_map": true,
+   "wall_s": 0.0
+  },
+  {
+   "pCO2_bar": 5.011872336272722,
+   "T_surf_K": 187.84465126460444,
+   "fixed_point_converged": true,
+   "coupling_iterations": 1,
+   "P_total_bar": 1.6916031361375024,
+   "vmr": {
+    "CO2": 0.3425162356816533,
+    "CO": 0.023151942241035756,
+    "O2": 6.09593881505677e-14,
+    "H2O": 6.157995896718769e-08,
+    "CH4": 0.0007059050129351774,
+    "H2": 0.0026351994369553456,
+    "N2": 0.6309903660525118
+   },
+   "minor_gases_gt_1e7": {
+    "N2O": 2.6899839580647604e-07
+   },
+   "wall_s": 10.512284517288208
+  },
+  {
+   "pCO2_bar": 10.0,
+   "T_surf_K": 187.82628316097788,
+   "fixed_point_converged": true,
+   "coupling_iterations": 1,
+   "P_total_bar": 1.6928579293164334,
+   "vmr": {
+    "CO2": 0.34298550374321424,
+    "CO": 0.023146234835232316,
+    "O2": 6.049426713377323e-14,
+    "H2O": 6.179181451550812e-08,
+    "CH4": 0.0007069504899024847,
+    "H2": 0.002634391574414699,
+    "N2": 0.6305265671715776
+   },
+   "minor_gases_gt_1e7": {
+    "N2O": 2.694327446941205e-07
+   },
+   "wall_s": 17.75994348526001
+  }
+ ],
+ "wall_s": 25.540984869003296,
+ "settings": {
+  "T_target": 288.0,
+  "tol_K": 0.5,
+  "pCO2_bounds_bar": [
+   1e-05,
+   10.0
+  ],
+  "max_step_dex": 0.3,
+  "start": "coupled093_baseline model_state.pkl"
+ }
+}
