@@ -1,0 +1,74 @@
+{
+ "run_id": "Sun3Ga_S0506.25_CO2-5.309e00bar",
+ "scenario": "baseline",
+ "CO_vdep_cm_s": 1e-08,
+ "CO_flux_cm2_s": 1000000000.0,
+ "star": "Sun",
+ "S_Wm2": 506.25,
+ "haze": false,
+ "photochem_version": "0.9.3",
+ "sweep_pCO2_bar": 5.308844442309884,
+ "sweep_T_surf_K": 268.7255751120936,
+ "sweep_vmr": {
+  "CO2": 0.8343075661810139,
+  "CO": 0.005804921916382638,
+  "O2": 1.7245911702448123e-18,
+  "H2O": 0.00040153289784569966,
+  "CH4": 0.0006537309752468424,
+  "H2": 0.001677956322036185,
+  "N2": 0.1571542687391318
+ },
+ "stop_reason": "within tolerance of 288 K",
+ "reached_288K": true,
+ "final": {
+  "pCO2_bar": 5.701747,
+  "T_surf_K": 288.01694811762815,
+  "fixed_point_converged": true,
+  "coupling_iterations": 1,
+  "P_total_bar": 7.0482478159019895,
+  "vmr": {
+   "CO2": 0.843533922495201,
+   "CO": 0.0050137459797198435,
+   "O2": 1.6277321062646318e-18,
+   "H2O": 0.0012003309957080595,
+   "CH4": 0.0006506510175758726,
+   "H2": 0.0016582774650643875,
+   "N2": 0.1479430642038661
+  },
+  "minor_gases_gt_1e7": {},
+  "wall_s": 28.624481201171875
+ },
+ "history": [
+  {
+   "pCO2_bar": 5.701747,
+   "T_surf_K": 288.01694811762815,
+   "fixed_point_converged": true,
+   "coupling_iterations": 1,
+   "P_total_bar": 7.0482478159019895,
+   "vmr": {
+    "CO2": 0.843533922495201,
+    "CO": 0.0050137459797198435,
+    "O2": 1.6277321062646318e-18,
+    "H2O": 0.0012003309957080595,
+    "CH4": 0.0006506510175758726,
+    "H2": 0.0016582774650643875,
+    "N2": 0.1479430642038661
+   },
+   "minor_gases_gt_1e7": {},
+   "wall_s": 28.624481201171875
+  }
+ ],
+ "wall_s": 28.662362813949585,
+ "settings": {
+  "T_target": 288.0,
+  "tol_K": 0.5,
+  "pCO2_bounds_bar": [
+   1e-05,
+   10.0
+  ],
+  "max_step_dex": 0.3,
+  "start_state": "/home/user/hab-inhab/coupled093_co2search/Sun3Ga_S0506.25_CO2-5.309e00bar/model_state.pkl",
+  "start_pCO2_bar": 5.701747,
+  "network": "no haze"
+ }
+}
