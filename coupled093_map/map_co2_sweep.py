@@ -1,8 +1,9 @@
 """Map T_surf, CO and the rest of the surface composition against CO2 at one instellation, in Photochem 0.9.3's coupled mode.
 usage: python map_co2_sweep.py <run_id> <output_root>          (Photochem 0.9.3 environment)
 <run_id> is a saved sweep run whose settings (baseline CO boundary condition: 1e-8 cm/s, flux 1e9) and stellar flux are used; the model always uses the HAZE network.
-CO2 is held fixed at each point (no search for 288 K). Grid: 1e-5 to 10 bar in 0.5 dex steps. Path, to expose hysteresis:
-  start (the sweep's CO2) -> 'up' to 10 bar -> 'down' to 1e-5 bar -> 'up2' back to the start CO2.
+CO2 is held fixed at each point (no search for 288 K). Grid: 1e-5 to 10 bar in 0.5 dex steps. Path (single pass, after a hysteresis test at one instellation showed none): start (the sweep's CO2) -> 'up' to 10 bar -> 'restart' (a fresh
+  climate-consistent state at the start CO2, which also checks that it reproduces the start point) -> 'down' to 1e-5 bar. Sweeps that were already on their
+  way down (old three-leg plan) simply continue downward.
 Each evaluation restarts from the previous converged state; every result is appended to points.jsonl (resumable)."""
 import sys, os, json, time, pickle, numpy as np
 os.environ["OMP_NUM_THREADS"] = "1"
@@ -36,14 +37,16 @@ grid = [10 ** (-5 + 0.5 * k) for k in range(13)]
 # starting point: the sweep's CO2, or (if the coupled mode's first climate solve fails there) a few dex higher
 start_p = meta["pCO2_bar"]
 if os.path.exists(f"{out}/start_p.txt"): start_p = float(open(f"{out}/start_p.txt").read())
-if 0 not in done:
+def fresh_guess(p):
+    "climate-consistent starting state at CO2 = p (None if the climate solve fails: raises)"
     sp = {k: v for k, v in meta["climate"]["surface_partial_pressures_dyn_cm2"].items() if k in ("N2", "H2O", "CH4", "H2")}
-    P = np.logspace(np.log10(2.0e7), 0.0, 80); guess = None
+    P = np.logspace(np.log10(2.0e7), 0.0, 80); set_co2(p)
+    return m.initial_guess(kzz(P / 1e6), P, target_pressure=1.0, tropopause_pressure=meta["climate"]["P_trop_bar"] * 1e6, surface_partial_pressures=dict(sp, CO2=p * 1e6))
+if 0 not in done:
+    guess = None
     for p in [start_p * 10 ** k for k in (0, 1, 2, 3)]:
         if p > 10.0: break
-        try:
-            set_co2(p); spp = dict(sp, CO2=p * 1e6)
-            guess = m.initial_guess(kzz(P / 1e6), P, target_pressure=1.0, tropopause_pressure=meta["climate"]["P_trop_bar"] * 1e6, surface_partial_pressures=spp); start_p = p; break
+        try: guess = fresh_guess(p); start_p = p; break
         except Exception as e: log(f"initial_guess failed at pCO2={p:.3g} bar ({type(e).__name__})")
     if guess is None:
         json.dump(dict(failed="initial_guess failed at all starting CO2 values"), open(f"{out}/failed.json", "w")); sys.exit(0)
@@ -51,19 +54,30 @@ if 0 not in done:
     conv = converge(guess, start_p); r = record(0, "start", start_p, conv); done[0] = r
     open(PJ, "a").write(json.dumps(r) + "\n"); pickle.dump(m.model_state(), open(STATE, "wb"))
     log(f"start: pCO2={start_p:.4g} bar -> T_surf={r['T_surf_K']:.2f} K (converged={conv}), CO={r['vmr']['CO']:.2e}")
-plan = [("up", g) for g in grid if g > start_p * 1.0001] + [("down", g) for g in reversed(grid) if g < 10 * 0.9999] \
-     + [("up2", g) for g in grid if 1e-5 * 1.0001 < g < start_p * 0.9999] + [("up2", start_p)]
-state = pickle.load(open(STATE, "rb")); last_p = [r for _, r in sorted(done.items())][-1]["pCO2_bar"]
+if os.path.exists(f"{out}/done.txt"): sys.exit(0)
+recs = [r for _, r in sorted(done.items())]
+def have(p, legs): return any(r.get("status") == "ok" and abs(r["pCO2_bar"] / p - 1) < 1e-6 and r["leg"] in legs for r in recs)
+last = recs[-1]
+if last["leg"] in ("down", "up2"):          # already on the way down: continue downward
+    plan = [("down", g) for g in reversed(grid) if g < last["pCO2_bar"] * 0.9999]
+else:                                       # single pass: up to 10 bar, restart from a fresh state at the start CO2, then down
+    plan = [("up", g) for g in grid if g > start_p * 1.0001] + [("restart", start_p)] + [("down", g) for g in reversed(grid) if g < start_p * 0.9999]
+state = pickle.load(open(STATE, "rb")); last_p = last["pCO2_bar"]; next_i = max(done) + 1
 for k, (leg, p) in enumerate(plan, start=1):
-    if k in done: last_p = done[k]["pCO2_bar"]; continue
+    if have(p, {"up", "start"} if leg == "up" else {leg}): continue
     r = None
-    for trial in (p, float(np.sqrt(last_p * p))):          # a failed step is retried once with half the CO2 change (in log)
+    if leg == "restart":
         try:
-            conv = converge(state, trial); r = record(k, leg, trial, conv); break
-        except Exception as e: log(f"{leg}: failed at pCO2={trial:.3g} bar ({type(e).__name__})")
+            conv = converge(fresh_guess(p), p); r = record(next_i, leg, p, conv)
+        except Exception as e: log(f"{leg}: failed at pCO2={p:.3g} bar ({type(e).__name__})")
+    else:
+        for trial in (p, float(np.sqrt(last_p * p))):          # a failed step is retried once with half the CO2 change (in log)
+            try:
+                conv = converge(state, trial); r = record(next_i, leg, trial, conv); break
+            except Exception as e: log(f"{leg}: failed at pCO2={trial:.3g} bar ({type(e).__name__})")
     if r is None:
-        r = dict(i=k, leg=leg, pCO2_bar=p, status="failed", wall_s=time.time() - t0); open(PJ, "a").write(json.dumps(r) + "\n"); continue
-    state = m.model_state(); last_p = r["pCO2_bar"]
+        r = dict(i=next_i, leg=leg, pCO2_bar=p, status="failed", wall_s=time.time() - t0); open(PJ, "a").write(json.dumps(r) + "\n"); next_i += 1; continue
+    state = m.model_state(); last_p = r["pCO2_bar"]; next_i += 1; recs.append(r)
     open(PJ, "a").write(json.dumps(r) + "\n"); pickle.dump(state, open(STATE, "wb"))
     log(f"{leg} {k}/{len(plan)}: pCO2={r['pCO2_bar']:.4g} bar -> T_surf={r['T_surf_K']:.2f} K (converged={conv}, {r['coupling_iterations']} its), CO={r['vmr']['CO']:.2e}")
 open(f"{out}/done.txt", "w").write("complete\n"); log("DONE")
