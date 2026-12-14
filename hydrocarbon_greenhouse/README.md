@@ -23,19 +23,27 @@ keep-only-one for the ten most abundant minor species.
 
 1. **Acetylene (C2H2) is the dominant hydrocarbon greenhouse gas.** Alone it accounts for 7.5-10.7 K, about 80-90% of the whole minor-gas effect. Keeping only C2H2 (all other minor gases removed) restores the same 7.6-10.8 K.
 2. **Ethane (C2H6) adds 1.0-2.3 K**, decreasing with instellation. C2H2 + C2H6 together (about 9.3 K at 1125 W/m2) account for essentially all of the minor-gas total (9.5 K).
-3. **C3H4, C4H2, C4H4, C2H4, H2CO, H, O, N each change T by < 0.05 K**, even though C3H4 and C4H4 are among the most abundant minor gases (3-6e-6 mixing ratio).
+3. **C3H4, C4H2, C4H4, C2H4, H2CO, H, O, N each change T by < 0.05 K** in this model, but the climate model has no infrared opacity for C3H4, C4H2, C4H4 or C2H4 (see caveats), so this says nothing about their real effect.
 4. Non-hydrocarbon terms for comparison: CH4 2.7-3.9 K, CO 0.8-0.9 K, H2 0.6 K.
 
 **Why this matters for the earlier results.** The ~10 K gap between the 0.9.1 five-gas climate and the coupled mode at hot GJ 876 points is almost entirely C2H2
 (plus C2H6), which the old five-gas climate model did not include. The ~9 K of C2H2 + C2H6 forcing also explains why the CO2 needed for 288 K is ~10x lower in the fuller climate.
 
-**Temperature dip in the CO2 map (`coupled093_map/`).** At 987.5-1125 W/m2 the surface cools by 1.7-3.7 K between 1e-3 and 3.16e-3 bar CO2 although CO2 increases. In
-the map output, surface C2H2 and C2H6 are at 7e-6 / 1.5e-6 at 1e-3 bar and below the 1e-7 reporting threshold at 3.16e-3 bar (all hydrocarbons switch off together;
-see the right panel of `hydrocarbon_greenhouse.png`). The climate-only test above shows that losing C2H2 + C2H6 removes ~9 K, much larger than the 3.7 K dip, with the CO2 greenhouse increase (~5-8 K per half-decade
-of CO2 at these pressures) partly offsetting it. So the dip is quantitatively consistent with the hydrocarbon switch-off. **I have not tested it directly**: the map points store
-only surface mixing ratios, not full profiles, so no climate-only removal was run on the 1e-3 / 3.16e-3 bar states themselves.
+**Temperature dip in the CO2 map: tested directly.** I re-ran the coupled model at 1125 W/m2 with CO2 fixed at 1e-3 and 3.162e-3 bar and saved the full profiles
+(`dip_states/`). They reproduce the map: 302.80 K -> 298.98 K (a 3.8 K dip while CO2 triples). Removal test on these states:
+
+| CO2 (bar) | T (K) | C2H2 (surface vmr) | remove all minor gases | remove C2H2 | remove C2H6 | remove CH4 |
+|---|---|---|---|---|---|---|
+| 1.0e-3 | 302.80 | 7.4e-6 | -12.4 K | -8.3 | -3.9 | -5.5 |
+| 3.162e-3 | 298.98 | 5.8e-9 | -0.3 K | -0.2 | ~0 | -8.8 |
+
+Between the two states the hydrocarbon greenhouse (C2H2 + C2H6) falls by about 12 K, CH4 forcing rises by 3 K and the CO2 greenhouse rises, which leaves the net 3.8 K cooling. So the
+dip is the hydrocarbons switching off (C2H2 falls by three orders of magnitude between these two CO2 values), as inferred earlier, now shown by the radiative accounting on the dip states themselves.
+Why the chemistry switches off there is not investigated here.
 
 **Caveats.**
+- **Limited gas opacity in the climate model.** The 0.9.3 climate model has infrared k-distribution data only for H2O, O2, CO, CO2, CH4, SO2, OCS, NH3, C2H2, N2O, O3 and C2H6 (checked with `opacities2yaml`).
+  The "< 0.05 K" results for C3H4, C4H2, C4H4, C2H4 and other hydrocarbons therefore reflect missing opacity data, not evidence that these gases do not matter radiatively. Only the C2H2 and C2H6 results are physical statements about those gases within this model.
 - Radiative effect only: no photochemical feedback (e.g. CH4 and C2H2 production depends on temperature and CO2). The real sensitivity of a self-consistent atmosphere may differ.
 - Removing a gas lowers the total surface pressure slightly (the removed gas's partial pressure is not redistributed); the gases here are all below 1e-3 so this is small.
 - 1262.5 W/m2: four removal scenarios (no_CO, no_C4H4, only_C4H4, only_C2H3OH) did not give a converged temperature (spurious +800 to +1300 K) and are excluded (NaN in the table). The converged scenarios there are consistent with the others.

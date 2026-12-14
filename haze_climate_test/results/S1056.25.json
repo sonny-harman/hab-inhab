@@ -1,0 +1,44 @@
+{
+ "key": "S1056.25",
+ "pCO2_bar": 0.0004831132433619517,
+ "T_stored_K": 288.0450096374487,
+ "haze_carbon_column_atoms_cm2": 10419944672317.156,
+ "particle_names": [
+  "HCaer1",
+  "HCaer2",
+  "HCaer3"
+ ],
+ "scenarios": {
+  "no_haze": {
+   "T_K": 288.04352908110513,
+   "converged": true,
+   "scale": 0.0,
+   "wall_s": 1.7533152103424072
+  },
+  "haze_x1": {
+   "T_K": 275.9020774504464,
+   "converged": true,
+   "scale": 1.0,
+   "wall_s": 11.05028247833252
+  },
+  "haze_x0.1": {
+   "T_K": 286.27824886579134,
+   "converged": true,
+   "scale": 0.1,
+   "wall_s": 1.4053113460540771
+  },
+  "haze_x10": {
+   "T_K": 225.06036997916706,
+   "converged": true,
+   "scale": 10.0,
+   "wall_s": 10.424669981002808
+  },
+  "haze_x3": {
+   "T_K": 260.4858051523012,
+   "converged": true,
+   "scale": 3.0,
+   "wall_s": 16.532716274261475
+  }
+ },
+ "complete": true
+}

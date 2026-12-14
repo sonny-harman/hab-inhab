@@ -1,0 +1,44 @@
+{
+ "key": "dip3.162e-03",
+ "pCO2_bar": 0.0031623,
+ "T_stored_K": 298.977724130717,
+ "haze_carbon_column_atoms_cm2": 631443468.5706296,
+ "particle_names": [
+  "HCaer1",
+  "HCaer2",
+  "HCaer3"
+ ],
+ "scenarios": {
+  "no_haze": {
+   "T_K": 298.97488300847937,
+   "converged": true,
+   "scale": 0.0,
+   "wall_s": 2.1001639366149902
+  },
+  "haze_x1": {
+   "T_K": 298.9717408366171,
+   "converged": true,
+   "scale": 1.0,
+   "wall_s": 1.9493205547332764
+  },
+  "haze_x0.1": {
+   "T_K": 298.97413493518627,
+   "converged": true,
+   "scale": 0.1,
+   "wall_s": 1.9813635349273682
+  },
+  "haze_x10": {
+   "T_K": 298.9448794654124,
+   "converged": true,
+   "scale": 10.0,
+   "wall_s": 2.024491310119629
+  },
+  "haze_x3": {
+   "T_K": 298.9656034730985,
+   "converged": true,
+   "scale": 3.0,
+   "wall_s": 2.0640528202056885
+  }
+ },
+ "complete": true
+}
