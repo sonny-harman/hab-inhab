@@ -2,7 +2,7 @@
  "key": "S1067.71",
  "pCO2_bar": 0.0003691032395401491,
  "T_stored_K": 288.1255796505094,
- "haze_carbon_column_atoms_cm2": 11151880529043.64,
+ "haze_carbon_column_atoms_cm2": 1.115188052904364e+18,
  "particle_names": [
   "HCaer1",
   "HCaer2",
@@ -40,5 +40,6 @@
    "wall_s": 17.123573064804077
   }
  },
- "complete": true
+ "complete": true,
+ "column_note": "corrected x1e5: altitude column is km, not cm (script fixed)"
 }

@@ -38,8 +38,8 @@ for key in sys.argv[1:]:
         r = col[n + "_r"]; mform = sum(AMU[a] * k for a, k in p["composition"].items()) * M_AMU; mpart = 4 / 3 * np.pi * r ** 3 * p["density"]
         nd[:, j] = col[n] * nden * mform / mpart; rad[:, j] = r
     # haze carbon column (atoms/cm2) implied by the profiles, for a sanity check against the photochemical haze sink (sink x lifetime)
-    ccol = float(sum(np.trapezoid(col[n] * nden * p["composition"].get("C", 0), z) for n, p in zip(pn, parts))) if False else None
-    z = col["alt"]; ccol = float(sum(np.trapezoid(col[n] * nden * p["composition"].get("C", 0), z) for n, p in zip(pn, parts)))
+    z = col["alt"] * 1e5   # the atmosphere file's altitude column is in km
+    ccol = float(sum(np.trapezoid(col[n] * nden * p["composition"].get("C", 0), z) for n, p in zip(pn, parts)))
     def run(scale):
         c.set_particle_density_and_radii(press, np.maximum(nd * scale, 1e-300) if scale > 0 else np.full_like(nd, 1e-300), rad)
         ok = c.RCE_robust(P_i, cdm); return float(c.T_surf), bool(ok)

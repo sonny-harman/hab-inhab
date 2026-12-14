@@ -23,7 +23,7 @@ temperatures for any haze amount, up to x1e8. Only after enabling `particle-xs` 
 | 1193.75 | 1.0e-5 | 289.65 | -2.4 | **-15.7** | -35.6 | -70.0 |
 | 1262.50 | 1.0e-5 | 299.83 | -2.7 | **-16.4** | -36.0 | -72.3 |
 | 1125 W/m2, dip state | 1.0e-3 | 302.80 | -1.4 | **-9.4** | -20.7 | -50.3 |
-| 1125 W/m2, dip state | 3.2e-3 | 298.97 | 0.0 | 0.0 | 0.0 | 0.0 (haze column ~6e8 vs 6e12 atoms/cm2) |
+| 1125 W/m2, dip state | 3.2e-3 | 298.97 | 0.0 | 0.0 | 0.0 | 0.0 (haze C column 6e13 vs 6e17 atoms/cm2 at 1e-3 bar) |
 
 - **Haze cools the surface by about 12-16 K at the 288 K states (an anti-greenhouse effect), as large as the hydrocarbon warming.** The CO2 and hydrocarbons removed together account for the earlier 12-15 K warming;
   the haze removes about that much again. The two effects have opposite signs and are of similar size, so neither can be dropped without the other.
@@ -35,9 +35,12 @@ With haze cooling of this size, a self-consistent 288 K state would need more CO
 I have not re-solved any of that; this test only measures the radiative effect at the saved states.
 
 **Caveats.**
-- **Units of the haze profiles (main uncertainty).** The atmosphere files give particle abundances as condensed-material molecule equivalents per gas molecule (`mole_fraction_dict` documentation; checked that these equal the model's stored particle densities divided by gas density).
-  I converted these to particle number densities with the photochemical particle radius (1 um) and density (1 g/cm3). If this interpretation were wrong the effect would change by orders of magnitude, so treat the x1 values as unconfirmed until checked against another route (e.g. a column optical depth computed by Photochem).
-  I did not do an independent check. A rough check: the implied haze carbon column (about 1e13 atoms/cm2) with a haze carbon sink of order 4e10 atoms/cm2/s gives a residence time of a few minutes, which is short but not impossible for 1 um particles high in the atmosphere.
+- **Unit conversion: verified.** Atmosphere-file haze abundances are condensed-material molecule equivalents per gas molecule. `verify_haze_units.py` loads the dip-state model and reads Photochem's own
+  `wrk.molecules_per_particle` for HCaer1-3: 3.4051e10, 4.5815e10 and 2.5200e10, identical (ratio 1.0000) to my conversion (particle mass 4/3 pi r^3 rho at r = 1 um, rho = 1 g/cm3, divided by the formula-unit mass),
+  and the stored state equals gas density times the abundance exactly. So the number densities passed to the climate model are Photochem's own. I did not compare optical depths against Photochem's internal radiative transfer.
+- **Haze amount: depends on the rainout treatment.** For the 1e-3 bar dip state, Photochem's budget for HCaer1 gives chemical production 1.09e9 particles-equivalent/cm2/s (6.6e9 C atoms/cm2/s), balanced by *rainout* (1.09e9);
+  the lower-boundary (sedimentation) loss is only 6e3. The haze C column is 5.9e17 atoms/cm2, so the residence time is about 9e7 s (a few years), set by rainout, not by falling out. Because the climate response is strongly nonlinear in haze amount, the rainout parameterization is now the main physical uncertainty in the haze effect.
+- **An earlier version of this README quoted haze columns 1e5 times too small** (the atmosphere file's altitude column is in km, and I integrated as cm), and drew a "residence time of a few minutes" check from it. That check was wrong and is withdrawn. Only the printed diagnostic column was affected; the temperatures use pressure profiles and number densities and are unchanged. The table values are now corrected.
 - Particle radius fixed at the photochemical default (1 um); smaller or larger particles change the optical depth per unit mass, and I did not scan this here.
 - Only the GJ 876 haze-network states were tested. Photochemical haze production depends on the chemistry, which changes with T; no feedback is included.
 - Tropopause pressure and stellar spectrum are as in the saved runs.
