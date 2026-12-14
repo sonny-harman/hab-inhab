@@ -22,6 +22,9 @@ def converge(state, pbar):
     m.initialize_solver(state, solver_options=dict(max_iterations=30)); set_co2(pbar)
     while True:
         give_up, conv = m.iterate()
+        try:   # save the in-progress state after every coupling iteration, so a relaunch (machine restart) resumes inside a long evaluation
+            pickle.dump(dict(pCO2_bar=pbar, state=m.model_state()), open(f"{CK}/iter_state.pkl.tmp", "wb")); os.replace(f"{CK}/iter_state.pkl.tmp", f"{CK}/iter_state.pkl")
+        except Exception: pass
         if give_up or conv: break
     return conv
 def record(pbar, conv):
@@ -42,10 +45,14 @@ if os.path.exists(f"{CK}/history.json"):
     states = [pickle.load(open(f"{CK}/state_{i}.pkl", "rb")) for i in range(len(history))]
     x = np.log10(history[-1]["pCO2_bar"]); log(f"resuming from checkpoint: {len(history)} evaluated points, {len(failed_x)} failed CO2 values; last pCO2={10**x:.4g} bar, T={history[-1]['T_surf_K']:.2f} K")
 else:
-    sp = {k: v for k, v in meta["climate"]["surface_partial_pressures_dyn_cm2"].items() if k in ("CO2", "N2", "H2O", "CH4", "H2")}
-    set_co2(P0); P = np.logspace(np.log10(2.0e7), 0.0, 80)
-    guess = m.initial_guess(kzz(P/1e6), P, target_pressure=1.0, tropopause_pressure=meta["climate"]["P_trop_bar"] * 1e6, surface_partial_pressures=sp)
-    log(f"initial guess built, T_surf={m.c.T_surf:.2f} K")
+    if os.path.exists(f"{CK}/iter_state.pkl") and abs(pickle.load(open(f"{CK}/iter_state.pkl", "rb"))["pCO2_bar"] / P0 - 1) < 1e-9:
+        guess = pickle.load(open(f"{CK}/iter_state.pkl", "rb"))["state"]; log("resuming the first evaluation from its in-progress coupling state")
+    else:
+        sp = {k: v for k, v in meta["climate"]["surface_partial_pressures_dyn_cm2"].items() if k in ("CO2", "N2", "H2O", "CH4", "H2")}
+        set_co2(P0); P = np.logspace(np.log10(2.0e7), 0.0, 80)
+        guess = m.initial_guess(kzz(P/1e6), P, target_pressure=1.0, tropopause_pressure=meta["climate"]["P_trop_bar"] * 1e6, surface_partial_pressures=sp)
+        log(f"initial guess built, T_surf={m.c.T_surf:.2f} K")
+
     conv = converge(guess, P0); history = [record(P0, conv)]; states = [m.model_state()]; save_ck()
     log(f"outer 0: pCO2={history[0]['pCO2_bar']:.4g} bar -> T_surf={history[0]['T_surf_K']:.2f} K (converged={conv}, {history[0]['coupling_iterations']} its), CO={history[0]['vmr']['CO']:.2e}")
 for it in range(MAX_OUTER):
