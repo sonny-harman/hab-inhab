@@ -47,6 +47,9 @@ if os.path.exists(f"{CK}/history.json"):
 else:
     if os.path.exists(f"{CK}/iter_state.pkl") and abs(pickle.load(open(f"{CK}/iter_state.pkl", "rb"))["pCO2_bar"] / P0 - 1) < 1e-9:
         guess = pickle.load(open(f"{CK}/iter_state.pkl", "rb"))["state"]; log("resuming the first evaluation from its in-progress coupling state")
+    elif len(sys.argv) > 4:
+        guess = pickle.load(open(sys.argv[4], "rb")); guess = guess["state"] if isinstance(guess, dict) and "state" in guess else guess
+        log(f"starting from the converged coupled state {sys.argv[4].replace(REPO + '/', '')} (no haze optics), re-solved here with haze optics at pCO2={P0:.4g} bar")
     else:
         sp = {k: v for k, v in meta["climate"]["surface_partial_pressures_dyn_cm2"].items() if k in ("CO2", "N2", "H2O", "CH4", "H2")}
         set_co2(P0); P = np.logspace(np.log10(2.0e7), 0.0, 80)
@@ -97,6 +100,6 @@ pickle.dump(states[best], open(f"{out}/model_state.pkl", "wb"))
 json.dump(dict(run_id=rid, star=meta["star"], S_Wm2=meta["S_Wm2"], haze=haze, photochem_version=photochem.__version__,
                sweep_pCO2_bar=meta["pCO2_bar"], sweep_T_surf_K=meta["T_surf_K"], sweep_vmr=meta["vmr"], sweep_target_status=meta["target_status"],
                stop_reason=stop_reason, reached_288K=bool(reached), final=fin, history=history, wall_s=time.time() - t0,
-               settings=dict(T_target=T_TARGET, tol_K=TOL_K, pCO2_bounds_bar=[PMIN, PMAX], max_step_dex=MAXSTEP, start=f"from scratch (initial_guess) with the haze network and haze climate optics at pCO2={P0:.4g} bar", network="haze", haze_optics_in_climate=True)),
+               settings=dict(T_target=T_TARGET, tol_K=TOL_K, pCO2_bounds_bar=[PMIN, PMAX], max_step_dex=MAXSTEP, start=(f"from converged coupled state {sys.argv[4]}" if len(sys.argv) > 4 else "from scratch (initial_guess)") + f", re-solved with haze climate optics at pCO2={P0:.4g} bar", network="haze", haze_optics_in_climate=True)),
           open(f"{out}/result.json", "w"), indent=1, default=str)
 log(f"DONE: final T_surf={fin['T_surf_K']:.2f} K at pCO2={fin['pCO2_bar']:.4g} bar, reached_288K={reached}; {stop_reason}")
