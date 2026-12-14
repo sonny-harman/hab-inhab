@@ -22,6 +22,9 @@ STATES = {
  "S1193.75": (f"{FC}/GJ876_S1193.75_FullClimate093", None),
  "S1262.50": (f"{FC}/GJ876_S1262.50_FullClimate093", None),
 }
+DIP = f"{REPO}/hydrocarbon_greenhouse/dip_states"
+for _p in ("1.000e-03", "3.162e-03"):   # fixed-CO2 states either side of the temperature dip (dip_states.py)
+    STATES[f"dip{_p}"] = (f"{DIP}/GJ876_S1125.00_CO2-{_p}bar", "GJ876_S1125.00_CO2-8.944e-04bar_haze")
 MAJOR = {"N2", "CO2", "H2O", "H2", "CO", "CH4", "He"}
 
 def saved_run(key):
@@ -63,7 +66,7 @@ for key in sys.argv[1:]:
     scen += [("no_CH4", ["CH4"]), ("no_H2", ["H2"]), ("no_CO", ["CO"])]
     scen += [(f"no_{n}", [n]) for n in top]
     scen += [(f"only_{n}", [x for x in nonmajor if x != n]) for n in top]
-    out = {"key": key, "S_Wm2": float(key[1:]), "pCO2_bar": pco2, "T_stored_K": res["T_surf_K"], "P_total_bar": res["P_total_bar"],
+    out = {"key": key, "S_Wm2": (float(key[1:]) if key.startswith("S") else 1125.0), "pCO2_bar": pco2, "T_stored_K": res["T_surf_K"], "P_total_bar": res["P_total_bar"],
            "top_minor": {n: float(gas0[names.index(n)].max()) for n in top}, "scenarios": {}, "complete": False}
     for name, rem in scen:
         T, ok, dt = run(rem); out["scenarios"][name] = {"T_K": T, "converged": ok, "removed": rem, "wall_s": dt}
