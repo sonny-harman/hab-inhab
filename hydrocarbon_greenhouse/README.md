@@ -31,7 +31,7 @@ keep-only-one for the ten most abundant minor species.
 
 **Temperature dip in the CO2 map (`coupled093_map/`).** At 987.5-1125 W/m2 the surface cools by 1.7-3.7 K between 1e-3 and 3.16e-3 bar CO2 although CO2 increases. In
 the map output, surface C2H2 and C2H6 are at 7e-6 / 1.5e-6 at 1e-3 bar and below the 1e-7 reporting threshold at 3.16e-3 bar (all hydrocarbons switch off together;
-see the table in the map README and the right panel of `hydrocarbon_greenhouse.png`). The climate-only test above shows that losing C2H2 + C2H6 removes ~9 K, much larger than the 3.7 K dip, with the CO2 greenhouse increase (~5-8 K per half-decade
+see the right panel of `hydrocarbon_greenhouse.png`). The climate-only test above shows that losing C2H2 + C2H6 removes ~9 K, much larger than the 3.7 K dip, with the CO2 greenhouse increase (~5-8 K per half-decade
 of CO2 at these pressures) partly offsetting it. So the dip is quantitatively consistent with the hydrocarbon switch-off. **I have not tested it directly**: the map points store
 only surface mixing ratios, not full profiles, so no climate-only removal was run on the 1e-3 / 3.16e-3 bar states themselves.
 
@@ -40,4 +40,4 @@ only surface mixing ratios, not full profiles, so no climate-only removal was ru
 - Removing a gas lowers the total surface pressure slightly (the removed gas's partial pressure is not redistributed); the gases here are all below 1e-3 so this is small.
 - 1262.5 W/m2: four removal scenarios (no_CO, no_C4H4, only_C4H4, only_C2H3OH) did not give a converged temperature (spurious +800 to +1300 K) and are excluded (NaN in the table). The converged scenarios there are consistent with the others.
 - Haze particles have no optical effect in the climate model; tropopause pressure is held at the sweep value.
-- Only GJ 876 haze-network states were tested; the Sun has no comparable hydrocarbon content in the baseline runs examined here (not checked).
+- Only GJ 876 haze-network states were tested. The Sun runs were not tested.
