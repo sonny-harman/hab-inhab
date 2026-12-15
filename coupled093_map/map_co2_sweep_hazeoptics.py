@@ -1,0 +1,87 @@
+"""[HAZE-OPTICS VERSION of map_co2_sweep.py: climate model includes the haze particles (HazeCoupled). Starts from <out>/init_state.pkl at the CO2 in <out>/init_p.txt if present (a converged coupled state without haze optics, re-solved here with optics); the 'restart' leg re-converges the saved start state instead of building a fresh guess.]
+Map T_surf, CO and the rest of the surface composition against CO2 at one instellation, in Photochem 0.9.3's coupled mode.
+usage: python map_co2_sweep.py <run_id> <output_root>          (Photochem 0.9.3 environment)
+<run_id> is a saved sweep run whose settings (baseline CO boundary condition: 1e-8 cm/s, flux 1e9) and stellar flux are used; the model always uses the HAZE network.
+CO2 is held fixed at each point (no search for 288 K). Grid: 1e-5 to 10 bar in 0.5 dex steps. Path (single pass, after a hysteresis test at one instellation showed none): start (the sweep's CO2) -> 'up' to 10 bar -> 'restart' (a fresh
+  climate-consistent state at the start CO2, which also checks that it reproduces the start point) -> 'down' to 1e-5 bar. Sweeps that were already on their
+  way down (old three-leg plan) simply continue downward.
+Each evaluation restarts from the previous converged state; every result is appended to points.jsonl (resumable)."""
+import sys, os, json, time, pickle, numpy as np
+os.environ["OMP_NUM_THREADS"] = "1"
+import photochem
+sys.path.insert(0, "/home/user/hab-inhab/coupled093_hazeclimate")
+from haze_coupled import HazeCoupled as CoupledPhotochemistryClimate   # HAZE OPTICS in the climate model
+REPO = "/home/user/hab-inhab"; rid = sys.argv[1]; root = sys.argv[2]
+d = f"{REPO}/saved_inputs/{rid}"; meta = json.load(open(f"{d}/{rid}_run.json")); f = meta["saved_inputs"]["files"]
+mech = f"{REPO}/saved_inputs/shared/mechanism_haze.yaml"
+out = f"{root}/{meta['star']}_S{meta['S_Wm2']:07.2f}"; os.makedirs(out, exist_ok=True)
+t0 = time.time(); tag = f"{meta['star']}_S{meta['S_Wm2']:.2f}"; log = lambda s: print(f"[{tag}] {s} ({time.time()-t0:.0f}s)", flush=True)
+m = CoupledPhotochemistryClimate(mech, f"{d}/{f['settings']}", f"{d}/{f['flux']}"); m.pc.var.atol = 1e-18; m.c.verbose = False
+def kzz(P_bar): return np.where(P_bar > 0.1, 1.0e5, np.minimum(1.0e5*(0.1/P_bar)**0.5, 1.0e7))
+def set_co2(pbar): m.pc.set_lower_bc("CO2", "press", press=pbar * 1e6)
+def converge(state, pbar):
+    m.initialize_solver(state, solver_options=dict(max_iterations=30)); set_co2(pbar)
+    while True:
+        give_up, conv = m.iterate()
+        if give_up or conv: break
+    return conv
+def record(i, leg, pbar, conv):
+    a = m.pc.mole_fraction_dict(); c = m.c
+    return dict(i=i, leg=leg, pCO2_bar=pbar, status="ok", T_surf_K=float(c.T_surf), fixed_point_converged=bool(conv), coupling_iterations=m.solver.niterations,
+                P_total_bar=float(m.pc.wrk.surface_pressure), vmr={k: float(a[k][0]) for k in ("CO2", "CO", "O2", "H2O", "CH4", "H2", "N2")},
+                minor_gases_gt_1e7={k: float(a[k][0]) for k in m.pc.dat.species_names[m.pc.dat.np:m.pc.dat.nq] if a[k][0] > 1e-7 and k not in ("N2", "CO2", "H2O", "H2", "CO", "CH4", "He")},
+                profile_P_bar=[float(x) for x in np.round(c.P / 1e6, 8)], profile_T_K=[float(x) for x in np.round(c.T, 3)], wall_s=time.time() - t0)
+PJ, STATE = f"{out}/points.jsonl", f"{out}/state_latest.pkl"
+done = {}
+if os.path.exists(PJ):
+    for line in open(PJ): r = json.loads(line); done[r["i"]] = r
+grid = [10 ** (-5 + 0.5 * k) for k in range(13)]
+# starting point: the sweep's CO2, or (if the coupled mode's first climate solve fails there) a few dex higher
+start_p = meta["pCO2_bar"]
+if os.path.exists(f"{out}/start_p.txt"): start_p = float(open(f"{out}/start_p.txt").read())
+def fresh_guess(p):
+    "climate-consistent starting state at CO2 = p (None if the climate solve fails: raises)"
+    sp = {k: v for k, v in meta["climate"]["surface_partial_pressures_dyn_cm2"].items() if k in ("N2", "H2O", "CH4", "H2")}
+    P = np.logspace(np.log10(2.0e7), 0.0, 80); set_co2(p)
+    return m.initial_guess(kzz(P / 1e6), P, target_pressure=1.0, tropopause_pressure=meta["climate"]["P_trop_bar"] * 1e6, surface_partial_pressures=dict(sp, CO2=p * 1e6))
+if 0 not in done:
+    guess = None
+    if os.path.exists(f"{out}/init_state.pkl"):
+        guess = pickle.load(open(f"{out}/init_state.pkl", "rb")); start_p = float(open(f"{out}/init_p.txt").read()); log(f"starting from {out}/init_state.pkl at pCO2={start_p:.4g} bar (no-optics state, re-solved with haze optics)")
+    for p in ([] if guess is not None else [start_p * 10 ** k for k in (0, 1, 2, 3)]):
+        if p > 10.0: break
+        try: guess = fresh_guess(p); start_p = p; break
+        except Exception as e: log(f"initial_guess failed at pCO2={p:.3g} bar ({type(e).__name__})")
+    if guess is None:
+        json.dump(dict(failed="initial_guess failed at all starting CO2 values"), open(f"{out}/failed.json", "w")); sys.exit(0)
+    open(f"{out}/start_p.txt", "w").write(repr(start_p))
+    conv = converge(guess, start_p); r = record(0, "start", start_p, conv); done[0] = r
+    open(PJ, "a").write(json.dumps(r) + "\n"); pickle.dump(m.model_state(), open(STATE, "wb")); pickle.dump(m.model_state(), open(f"{out}/start_state.pkl", "wb"))
+    log(f"start: pCO2={start_p:.4g} bar -> T_surf={r['T_surf_K']:.2f} K (converged={conv}), CO={r['vmr']['CO']:.2e}")
+if os.path.exists(f"{out}/done.txt"): sys.exit(0)
+recs = [r for _, r in sorted(done.items())]
+def have(p, legs): return any(r.get("status") == "ok" and abs(r["pCO2_bar"] / p - 1) < 1e-6 and r["leg"] in legs for r in recs)
+last = recs[-1]
+if last["leg"] in ("down", "up2"):          # already on the way down: continue downward
+    plan = [("down", g) for g in reversed(grid) if g < last["pCO2_bar"] * 0.9999]
+else:                                       # single pass: up to 10 bar, restart from a fresh state at the start CO2, then down
+    plan = [("up", g) for g in grid if g > start_p * 1.0001] + [("restart", start_p)] + [("down", g) for g in reversed(grid) if g < start_p * 0.9999]
+state = pickle.load(open(STATE, "rb")); last_p = last["pCO2_bar"]; next_i = max(done) + 1
+for k, (leg, p) in enumerate(plan, start=1):
+    if have(p, {"up", "start"} if leg == "up" else {leg}): continue
+    r = None
+    if leg == "restart":
+        try:
+            conv = converge(pickle.load(open(f"{out}/start_state.pkl", "rb")), p); r = record(next_i, leg, p, conv)
+        except Exception as e: log(f"{leg}: failed at pCO2={p:.3g} bar ({type(e).__name__})")
+    else:
+        for trial in (p, float(np.sqrt(last_p * p))):          # a failed step is retried once with half the CO2 change (in log)
+            try:
+                conv = converge(state, trial); r = record(next_i, leg, trial, conv); break
+            except Exception as e: log(f"{leg}: failed at pCO2={trial:.3g} bar ({type(e).__name__})")
+    if r is None:
+        r = dict(i=next_i, leg=leg, pCO2_bar=p, status="failed", wall_s=time.time() - t0); open(PJ, "a").write(json.dumps(r) + "\n"); next_i += 1; continue
+    state = m.model_state(); last_p = r["pCO2_bar"]; next_i += 1; recs.append(r)
+    open(PJ, "a").write(json.dumps(r) + "\n"); pickle.dump(state, open(STATE, "wb"))
+    log(f"{leg} {k}/{len(plan)}: pCO2={r['pCO2_bar']:.4g} bar -> T_surf={r['T_surf_K']:.2f} K (converged={conv}, {r['coupling_iterations']} its), CO={r['vmr']['CO']:.2e}")
+open(f"{out}/done.txt", "w").write("complete\n"); log("DONE")
