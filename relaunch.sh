@@ -1,0 +1,22 @@
+#!/bin/bash
+# Idempotent supervisor: starts any listed job that is not running and not finished. Safe to run repeatedly (e.g. after a machine restart).
+# Prints one line per job (running / launched / done) and "uptime" first, so a recent restart is visible. Edit JOBS to add or remove jobs.
+SCR=${SCR:-/tmp/claude-0/s/214443343978/scratchpad}; REPO=/home/user/hab-inhab
+echo "uptime: $(uptime -p)  ($(date +%H:%M))"
+if [ ! -x "$SCR/mm/bin/micromamba" ] || [ ! -d "$SCR/mm/root/envs/ph93" ]; then echo "ERROR: micromamba/ph93 environment missing at $SCR (rebuild needed)"; exit 1; fi
+# format: <name>|<process pattern>|<done-marker file>|<launch command>
+HZ=$REPO/coupled093_map_hazeoptics/results
+JOBS=(
+"hazeoptics-map GJ876_S1262.50|map_co2_sweep_hazeoptics.py GJ876_S1262.50|$HZ/GJ876_S1262.50/done.txt|$SCR/map/run_one_hz.sh GJ876_S1262.50_CO2-2.207e-05bar_haze"
+"hazeoptics-map GJ876_S1193.75|map_co2_sweep_hazeoptics.py GJ876_S1193.75|$HZ/GJ876_S1193.75/done.txt|$SCR/map/run_one_hz.sh GJ876_S1193.75_CO2-1.738e-04bar_haze"
+)
+pending=0
+for j in "${JOBS[@]}"; do
+  IFS='|' read -r name pat done cmd <<< "$j"
+  if [ -f "$done" ]; then echo "done:     $name"; continue; fi
+  pending=$((pending+1))
+  if pgrep -f "python.*$pat" > /dev/null; then echo "running:  $name"; continue; fi
+  (setsid nohup bash -c "$cmd" > /dev/null 2>&1 < /dev/null &)
+  echo "LAUNCHED: $name (was not running)"
+done
+[ $pending -eq 0 ] && echo "ALL JOBS DONE"
