@@ -9,6 +9,7 @@ HZ=$REPO/coupled093_map_hazeoptics/results
 JOBS=(
 "hazeoptics-map GJ876_S1262.50|map_co2_sweep_hazeoptics.py GJ876_S1262.50|$HZ/GJ876_S1262.50/done.txt|$SCR/map/run_one_hz.sh GJ876_S1262.50_CO2-2.207e-05bar_haze"
 "hazeoptics-LOWCO2 GJ876_S1125.00|map_co2_sweep_hazeoptics.py GJ876_S1125.00|$HZ/GJ876_S1125.00/done.txt|env HZ_SKIP_UP=1 $SCR/map/run_one_hz.sh GJ876_S1125.00_CO2-8.944e-04bar_haze"
+"hazeoptics-LOWCO2 GJ876_S0850.00|map_co2_sweep_hazeoptics.py GJ876_S0850.00|$HZ/GJ876_S0850.00/done.txt|env HZ_SKIP_UP=1 $SCR/map/run_one_hz.sh GJ876_S0850.00_CO2-9.146e-02bar"
 "hazeoptics-map GJ876_S1193.75|map_co2_sweep_hazeoptics.py GJ876_S1193.75|$HZ/GJ876_S1193.75/done.txt|$SCR/map/run_one_hz.sh GJ876_S1193.75_CO2-1.738e-04bar_haze"
 )
 pending=0
