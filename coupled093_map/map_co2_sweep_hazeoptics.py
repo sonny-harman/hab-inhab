@@ -87,8 +87,15 @@ for k, (leg, p) in enumerate(plan, start=1):
         for trial in (p, float(np.sqrt(last_p * p))):          # a failed step is retried once with half the CO2 change (in log)
             try:
                 nsub = max(1, int(np.ceil(abs(np.log10(trial / last_p)) / MAXSTEP - 1e-9))); st_sub = state
-                for j in range(1, nsub + 1):
-                    psub = last_p * (trial / last_p) ** (j / nsub) if j < nsub else trial
+                psubs = [last_p * (trial / last_p) ** (j / nsub) if j < nsub else trial for j in range(1, nsub + 1)]
+                j0 = 0                                   # resume at the sub-step whose checkpoint a previous (killed) run saved, not at the first one
+                try:
+                    ck = pickle.load(open(ITER, "rb"))
+                    for j, ps in enumerate(psubs):
+                        if ck["key"] == f"{leg}_{ps:.6e}" and abs(ck["pCO2_bar"] / ps - 1) < 1e-9: j0 = j
+                except Exception: pass
+                for j in range(j0 + 1, nsub + 1):
+                    psub = psubs[j - 1]
                     conv = converge(st_sub, psub, f"{leg}_{psub:.6e}")
                     if j < nsub: st_sub = m.model_state()
                 r = record(next_i, leg, trial, conv); break
