@@ -19,10 +19,19 @@ t0 = time.time(); tag = f"{meta['star']}_S{meta['S_Wm2']:.2f}"; log = lambda s: 
 m = CoupledPhotochemistryClimate(mech, f"{d}/{f['settings']}", f"{d}/{f['flux']}"); m.pc.var.atol = 1e-18; m.c.verbose = False
 def kzz(P_bar): return np.where(P_bar > 0.1, 1.0e5, np.minimum(1.0e5*(0.1/P_bar)**0.5, 1.0e7))
 def set_co2(pbar): m.pc.set_lower_bc("CO2", "press", press=pbar * 1e6)
-def converge(state, pbar):
+ITER = f"{out}/iter_state.pkl"
+def converge(state, pbar, key):
+    "key names this evaluation; the in-progress coupling state is saved after every coupling iteration and, if a relaunch finds one for the same key, the evaluation resumes from it"
+    try:
+        ck = pickle.load(open(ITER, "rb"))
+        if ck["key"] == key and abs(ck["pCO2_bar"] / pbar - 1) < 1e-9: state = ck["state"]; log(f"resuming evaluation {key} from its in-progress coupling state")
+    except Exception: pass
     m.initialize_solver(state, solver_options=dict(max_iterations=30)); set_co2(pbar)
     while True:
         give_up, conv = m.iterate()
+        try:
+            pickle.dump(dict(key=key, pCO2_bar=pbar, state=m.model_state()), open(ITER + ".tmp", "wb")); os.replace(ITER + ".tmp", ITER)
+        except Exception: pass
         if give_up or conv: break
     return conv
 def record(i, leg, pbar, conv):
@@ -55,7 +64,7 @@ if 0 not in done:
     if guess is None:
         json.dump(dict(failed="initial_guess failed at all starting CO2 values"), open(f"{out}/failed.json", "w")); sys.exit(0)
     open(f"{out}/start_p.txt", "w").write(repr(start_p))
-    conv = converge(guess, start_p); r = record(0, "start", start_p, conv); done[0] = r
+    conv = converge(guess, start_p, "start"); r = record(0, "start", start_p, conv); done[0] = r
     open(PJ, "a").write(json.dumps(r) + "\n"); pickle.dump(m.model_state(), open(STATE, "wb")); pickle.dump(m.model_state(), open(f"{out}/start_state.pkl", "wb"))
     log(f"start: pCO2={start_p:.4g} bar -> T_surf={r['T_surf_K']:.2f} K (converged={conv}), CO={r['vmr']['CO']:.2e}")
 if os.path.exists(f"{out}/done.txt"): sys.exit(0)
@@ -72,12 +81,12 @@ for k, (leg, p) in enumerate(plan, start=1):
     r = None
     if leg == "restart":
         try:
-            conv = converge(pickle.load(open(f"{out}/start_state.pkl", "rb")), p); r = record(next_i, leg, p, conv)
+            conv = converge(pickle.load(open(f"{out}/start_state.pkl", "rb")), p, f"{leg}_{p:.6e}"); r = record(next_i, leg, p, conv)
         except Exception as e: log(f"{leg}: failed at pCO2={p:.3g} bar ({type(e).__name__})")
     else:
         for trial in (p, float(np.sqrt(last_p * p))):          # a failed step is retried once with half the CO2 change (in log)
             try:
-                conv = converge(state, trial); r = record(next_i, leg, trial, conv); break
+                conv = converge(state, trial, f"{leg}_{trial:.6e}"); r = record(next_i, leg, trial, conv); break
             except Exception as e: log(f"{leg}: failed at pCO2={trial:.3g} bar ({type(e).__name__})")
     if r is None:
         r = dict(i=next_i, leg=leg, pCO2_bar=p, status="failed", wall_s=time.time() - t0); open(PJ, "a").write(json.dumps(r) + "\n"); next_i += 1; continue
