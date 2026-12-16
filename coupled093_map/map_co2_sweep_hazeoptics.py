@@ -74,7 +74,10 @@ last = recs[-1]
 if last["leg"] in ("down", "up2"):          # already on the way down: continue downward
     plan = [("down", g) for g in reversed(grid) if g < last["pCO2_bar"] * 0.9999]
 else:                                       # single pass: up to 10 bar, restart from a fresh state at the start CO2, then down
-    plan = [("up", g) for g in grid if g > start_p * 1.0001] + [("restart", start_p)] + [("down", g) for g in reversed(grid) if g < start_p * 0.9999]
+    if os.environ.get("HZ_SKIP_UP") == "1":      # low-CO2 rerun only: go straight down from the start state (no up leg, no restart leg)
+        plan = [("down", g) for g in reversed(grid) if g < start_p * 0.9999]
+    else:
+        plan = [("up", g) for g in grid if g > start_p * 1.0001] + [("restart", start_p)] + [("down", g) for g in reversed(grid) if g < start_p * 0.9999]
 state = pickle.load(open(STATE, "rb")); last_p = last["pCO2_bar"]; next_i = max(done) + 1
 for k, (leg, p) in enumerate(plan, start=1):
     if have(p, {"up", "start"} if leg == "up" else {leg}): continue
