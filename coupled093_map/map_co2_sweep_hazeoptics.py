@@ -16,10 +16,10 @@ d = f"{REPO}/saved_inputs/{rid}"; meta = json.load(open(f"{d}/{rid}_run.json"));
 mech = f"{REPO}/saved_inputs/shared/mechanism_haze.yaml"
 out = f"{root}/{meta['star']}_S{meta['S_Wm2']:07.2f}"; os.makedirs(out, exist_ok=True)
 t0 = time.time(); tag = f"{meta['star']}_S{meta['S_Wm2']:.2f}"; log = lambda s: print(f"[{tag}] {s} ({time.time()-t0:.0f}s)", flush=True)
-m = CoupledPhotochemistryClimate(mech, f"{d}/{f['settings']}", f"{d}/{f['flux']}"); m.pc.var.atol = 1e-18; m.c.verbose = False
+m = CoupledPhotochemistryClimate(mech, f"{d}/{f['settings']}", f"{d}/{f['flux']}"); ATOL = float(os.environ.get("HZ_ATOL", "1e-16")); m.pc.var.atol = ATOL; m.c.verbose = False
 def kzz(P_bar): return np.where(P_bar > 0.1, 1.0e5, np.minimum(1.0e5*(0.1/P_bar)**0.5, 1.0e7))
 def set_co2(pbar): m.pc.set_lower_bc("CO2", "press", press=pbar * 1e6)
-ITER = f"{out}/iter_state.pkl"
+MAXSTEP = float(os.environ.get("HZ_MAXSTEP", "0.25")); ITER = f"{out}/iter_state.pkl"
 def converge(state, pbar, key):
     "key names this evaluation; the in-progress coupling state is saved after every coupling iteration and, if a relaunch finds one for the same key, the evaluation resumes from it"
     try:
@@ -28,7 +28,7 @@ def converge(state, pbar, key):
     except Exception: pass
     m.initialize_solver(state, solver_options=dict(max_iterations=30)); set_co2(pbar)
     while True:
-        give_up, conv = m.iterate()
+        ti = time.time(); give_up, conv = m.iterate(); log(f"  {key}: coupling iteration {m.solver.niterations} took {time.time()-ti:.0f}s (T_surf={m.c.T_surf:.2f} K, converged={conv})")
         try:
             pickle.dump(dict(key=key, pCO2_bar=pbar, state=m.model_state()), open(ITER + ".tmp", "wb")); os.replace(ITER + ".tmp", ITER)
         except Exception: pass
@@ -86,7 +86,12 @@ for k, (leg, p) in enumerate(plan, start=1):
     else:
         for trial in (p, float(np.sqrt(last_p * p))):          # a failed step is retried once with half the CO2 change (in log)
             try:
-                conv = converge(state, trial, f"{leg}_{trial:.6e}"); r = record(next_i, leg, trial, conv); break
+                nsub = max(1, int(np.ceil(abs(np.log10(trial / last_p)) / MAXSTEP - 1e-9))); st_sub = state
+                for j in range(1, nsub + 1):
+                    psub = last_p * (trial / last_p) ** (j / nsub) if j < nsub else trial
+                    conv = converge(st_sub, psub, f"{leg}_{psub:.6e}")
+                    if j < nsub: st_sub = m.model_state()
+                r = record(next_i, leg, trial, conv); break
             except Exception as e: log(f"{leg}: failed at pCO2={trial:.3g} bar ({type(e).__name__})")
     if r is None:
         r = dict(i=next_i, leg=leg, pCO2_bar=p, status="failed", wall_s=time.time() - t0); open(PJ, "a").write(json.dumps(r) + "\n"); next_i += 1; continue
