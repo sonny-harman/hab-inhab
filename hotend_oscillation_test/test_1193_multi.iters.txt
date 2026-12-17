@@ -1,0 +1,8 @@
+start state loaded; T_surf(start)=0.00 K; stepping CO2 to 0.0005623 bar
+ITER 1 took 201s: T_surf=295.72 K converged=False give_up=False niter=1
+ITER 2 took 196s: T_surf=295.62 K converged=False give_up=False niter=2
+ITER 3 took 81s: T_surf=297.14 K converged=False give_up=False niter=3
+ITER 4 took 78s: T_surf=298.46 K converged=False give_up=False niter=4
+ITER 5 took 83s: T_surf=299.54 K converged=False give_up=False niter=5
+ITER 6 took 130s: T_surf=300.53 K converged=False give_up=False niter=6
+ITER 7 took 45s: T_surf=300.32 K converged=True give_up=False niter=7

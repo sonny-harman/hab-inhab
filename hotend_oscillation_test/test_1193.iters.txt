@@ -1,0 +1,2 @@
+start state loaded; T_surf(start)=0.00 K; stepping CO2 to 0.0005623 bar
+ONE ITERATION took 185s: T_surf=295.72 K converged=False give_up=False niter=1
