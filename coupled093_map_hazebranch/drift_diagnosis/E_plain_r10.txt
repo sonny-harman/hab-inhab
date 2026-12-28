@@ -1,0 +1,3 @@
+tag E_plain_r10: target CO2 0.0007499 bar, anderson_memory=0, relaxation=1.0 (0s)
+it  1  T_in= 294.03 T_out= 297.50  dT/T=8.746e-02 dlogP=1.43e-03  maxdT_K= 16.72  haze=3.57e+09  CO=6.94e-05 C2H2=1.4e-12 H2O=1.03e-02 chemconv=True relaxation  (252s) (252s)
+it  2  T_in= 297.50 T_out= 297.63  dT/T=1.217e-01 dlogP=3.48e-03  maxdT_K= 22.76  haze=1.13e+17  CO=1.28e-02 C2H2=5.1e-06 H2O=1.31e-02 chemconv=True relaxation  (692s) (944s)

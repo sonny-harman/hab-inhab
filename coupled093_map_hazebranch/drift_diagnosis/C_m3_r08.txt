@@ -1,0 +1,2 @@
+tag C_m3_r08: target CO2 0.0007499 bar, anderson_memory=3, relaxation=0.8 (0s)
+it  1  T_in= 294.03 T_out= 297.50  dT/T=8.746e-02 dlogP=1.43e-03  maxdT_K= 16.72  haze=3.57e+09  CO=6.94e-05 C2H2=1.4e-12 H2O=1.03e-02 chemconv=True relaxation  (264s) (264s)

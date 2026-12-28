@@ -1,0 +1,8 @@
+tag D_m6_r05: target CO2 0.0007499 bar, anderson_memory=6, relaxation=0.5 (0s)
+it  1  T_in= 294.03 T_out= 297.50  dT/T=8.746e-02 dlogP=1.43e-03  maxdT_K= 16.72  haze=3.57e+09  CO=6.94e-05 C2H2=1.4e-12 H2O=1.03e-02 chemconv=True relaxation  (260s) (260s)
+it  2  T_in= 295.76 T_out= 298.79  dT/T=8.062e-02 dlogP=2.97e-03  maxdT_K= 15.39  haze=1.00e+17  CO=6.93e-03 C2H2=6.5e-06 H2O=1.16e-02 chemconv=True anderson  (238s) (498s)
+it  3  T_in= 296.66 T_out= 300.33  dT/T=3.955e-02 dlogP=1.36e-03  maxdT_K=  7.78  haze=8.79e+16  CO=3.95e-03 C2H2=7.0e-06 H2O=1.22e-02 chemconv=True anderson  (34s) (532s)
+it  4  T_in= 298.68 T_out= 303.03  dT/T=3.183e-02 dlogP=1.39e-03  maxdT_K=  7.55  haze=7.17e+16  CO=2.52e-03 C2H2=6.9e-06 H2O=1.37e-02 chemconv=True anderson  (223s) (755s)
+it  5  T_in= 298.14 T_out= 302.73  dT/T=3.349e-02 dlogP=1.59e-03  maxdT_K=  7.92  haze=7.34e+16  CO=2.64e-03 C2H2=7.0e-06 H2O=1.33e-02 chemconv=True anderson  (22s) (776s)
+it  6  T_in= 305.64 T_out= 306.71  dT/T=9.404e-03 dlogP=1.08e-05  maxdT_K=  2.35  haze=5.32e+16  CO=1.81e-03 C2H2=6.1e-06 H2O=2.08e-02 chemconv=True anderson  (140s) (916s)
+it  7  T_in= 305.99 T_out= 307.03  dT/T=9.290e-03 dlogP=5.26e-05  maxdT_K=  2.33  haze=5.16e+16  CO=1.78e-03 C2H2=6.1e-06 H2O=2.13e-02 chemconv=True anderson  (204s) (1120s)
