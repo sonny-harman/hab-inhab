@@ -14,6 +14,8 @@ JOBS=(
 "hazebranch2-down GJ876_S1193.75|map_co2_sweep_hazebranch2.py GJ876_S1193.75_CO2-1.738e-04bar_haze .* down$|$HB/GJ876_S1193.75_down/done.txt|$SCR/map/run_one_hb2.sh GJ876_S1193.75_CO2-1.738e-04bar_haze down"
 "hazebranch3-up GJ876_S1262.50|map_co2_sweep_hazebranch3.py GJ876_S1262.50_CO2-2.207e-05bar_haze .* up$|$HB/GJ876_S1262.50_up/done.txt|$SCR/map/run_one_hb3.sh GJ876_S1262.50_CO2-2.207e-05bar_haze up"
 "hazebranch2-down GJ876_S1262.50|map_co2_sweep_hazebranch2.py GJ876_S1262.50_CO2-2.207e-05bar_haze .* down$|$HB/GJ876_S1262.50_down/done.txt|$SCR/map/run_one_hb2.sh GJ876_S1262.50_CO2-2.207e-05bar_haze down"
+"hazebranch4-hi GJ876_S1193.75|map_co2_sweep_hazebranch4.py GJ876_S1193.75_CO2-1.738e-04bar_haze .* hi$|$HB/GJ876_S1193.75_hi/done.txt|$SCR/map/run_one_hb4.sh GJ876_S1193.75_CO2-1.738e-04bar_haze hi"
+"hazebranch4-hi GJ876_S1262.50|map_co2_sweep_hazebranch4.py GJ876_S1262.50_CO2-2.207e-05bar_haze .* hi$|$HB/GJ876_S1262.50_hi/done.txt|$SCR/map/run_one_hb4.sh GJ876_S1262.50_CO2-2.207e-05bar_haze hi"
 )
 pending=0
 for j in "${JOBS[@]}"; do
